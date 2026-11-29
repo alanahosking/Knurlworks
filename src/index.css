@@ -98,15 +98,13 @@ select option {
    A repeating diagonal warning-tape motif used only at deliberate section
    breaks — echoes gym hazard tape / loading-dock caution signage.
    ========================================================================== */
-.hazard-stripe {
-  height: 10px;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgb(var(--color-accent)) 0,
-    rgb(var(--color-accent)) 14px,
-    rgb(var(--color-bg)) 14px,
-    rgb(var(--color-bg)) 28px
-  );
+/* Knurl band: the crosshatch from the swing tags (1.4px lines every 6px, both diagonals),
+   like the grip pattern on a barbell. */
+.knurl-band {
+  height: 20px;
+  background-image:
+    repeating-linear-gradient(45deg, rgb(var(--color-accent)) 0 1.4px, transparent 1.4px 6px),
+    repeating-linear-gradient(-45deg, rgb(var(--color-accent)) 0 1.4px, transparent 1.4px 6px);
 }
 
 /* Skip link for keyboard users */

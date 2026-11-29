@@ -10,6 +10,7 @@ import CheckoutSuccess from '@/pages/CheckoutSuccess';
 import CheckoutCancel from '@/pages/CheckoutCancel';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import ReturnsPolicy from '@/pages/ReturnsPolicy';
+import SizeGuide from '@/pages/SizeGuide';
 import NotFound from '@/pages/NotFound';
 
 function ScrollToTop() {
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/checkout/cancel" element={<CheckoutCancel />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/returns-policy" element={<ReturnsPolicy />} />
+          <Route path="/size-guide" element={<SizeGuide />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Layout>

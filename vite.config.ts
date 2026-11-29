@@ -17,7 +17,7 @@ export default defineConfig({
     react(),
     sitemap({
       hostname: 'https://knurlworks.com.au',
-      dynamicRoutes: ['/', '/about', '/shop'],
+      dynamicRoutes: ['/', '/about', '/shop', '/size-guide'],
     }),
   ],
   build: {

@@ -66,7 +66,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-line bg-bg-alt">
-      <div className="hazard-stripe" />
+      <div className="knurl-band" aria-hidden="true" />
       <div className="container-wide grid grid-cols-1 gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
         <div>
           <Logo className="h-16" />
@@ -99,7 +99,7 @@ export function Footer() {
           <h2 className="eyebrow mb-4">Company</h2>
           <ul className="flex flex-col gap-3 text-sm">
             <li><Link to="/about" className="hover:text-accent">About</Link></li>
-            <li><a href="#" className="hover:text-accent">Size guide</a></li>
+            <li><Link to="/size-guide" className="hover:text-accent">Size guide</Link></li>
             <li><Link to="/contact" className="hover:text-accent">Contact</Link></li>
           </ul>
         </nav>
