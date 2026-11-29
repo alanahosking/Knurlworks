@@ -1,14 +1,52 @@
-import type { Product } from '@/types';
+// The checkout function loads this file too, so keep imports relative and ending in .js.
+import type { Product } from '../types/index.js';
+
+// Not a real weight: the mock products are never sold. Real products set their own.
+const MOCK_WEIGHT_GRAMS = 320;
 
 const sizes = (available: string[], all: string[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL']) =>
   all.map((size) => ({ size, inStock: available.includes(size) }));
 
 export const products: Product[] = [
+  // Real products. Weights are ESTIMATES until the samples arrive (around 11 Dec):
+  // weigh them packed, then update weightGrams here. Nothing else needs changing.
+  {
+    id: 'classic-tee',
+    name: 'Classic Tee',
+    slug: 'classic-tee',
+    price: 40,
+    weightGrams: 320, // folded in its polybag, with swing tag
+    category: 'tees',
+    fit: 'unisex',
+    colorway: 'Black',
+    swatch: '#141414',
+    description: 'Oversized 240gsm heavyweight tee. Your new pump cover.',
+    tags: ['heavyweight', 'oversized', 'pump cover'],
+    isNew: true,
+    variants: sizes(['XS', 'S', 'M', 'L', 'XL', 'XXL']),
+  },
+  {
+    id: 'crew-socks-2pk',
+    name: 'Crew Socks, 2 Pairs',
+    slug: 'crew-socks-2-pairs',
+    price: 15,
+    weightGrams: 130, // two pairs with paper band
+    category: 'accessories',
+    fit: 'unisex',
+    colorway: 'Black',
+    swatch: '#141414',
+    description: 'Two pairs of KnurlWorks crew socks.',
+    tags: ['crew socks', '2 pairs'],
+    variants: sizes(['S/M', 'L'], ['S/M', 'L']),
+  },
+
+  // Mock products below, to be removed when the real range goes in.
   {
     id: 'p01',
     name: 'Riot Tape Heavyweight Tee',
     slug: 'riot-tape-heavyweight-tee',
     price: 48,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'tees',
     fit: 'unisex',
     colorway: 'Blackout',
@@ -24,6 +62,7 @@ export const products: Product[] = [
     name: 'Static Mesh Training Tee',
     slug: 'static-mesh-training-tee',
     price: 42,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'tees',
     fit: "men's",
     colorway: 'Bone',
@@ -37,6 +76,7 @@ export const products: Product[] = [
     name: 'Corrosion Oversized Hoodie',
     slug: 'corrosion-oversized-hoodie',
     price: 92,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     compareAtPrice: 110,
     category: 'hoodies',
     fit: 'unisex',
@@ -52,6 +92,7 @@ export const products: Product[] = [
     name: 'Voltage Cropped Hoodie',
     slug: 'voltage-cropped-hoodie',
     price: 84,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'hoodies',
     fit: "women's",
     colorway: 'Toxic Lime',
@@ -66,6 +107,7 @@ export const products: Product[] = [
     name: 'Deadlift Reinforced Shorts',
     slug: 'deadlift-reinforced-shorts',
     price: 56,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'shorts',
     fit: "men's",
     colorway: 'Blackout',
@@ -79,6 +121,7 @@ export const products: Product[] = [
     name: 'Static Mesh Layer Shorts',
     slug: 'static-mesh-layer-shorts',
     price: 52,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'shorts',
     fit: "women's",
     colorway: 'Bone',
@@ -92,6 +135,7 @@ export const products: Product[] = [
     name: 'Fracture Seamless Leggings',
     slug: 'fracture-seamless-leggings',
     price: 68,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'leggings',
     fit: "women's",
     colorway: 'Rust Fade',
@@ -106,6 +150,7 @@ export const products: Product[] = [
     name: 'Riot Tape Leggings',
     slug: 'riot-tape-leggings',
     price: 64,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'leggings',
     fit: "women's",
     colorway: 'Toxic Lime',
@@ -119,6 +164,7 @@ export const products: Product[] = [
     name: 'Undercut Stringer Tank',
     slug: 'undercut-stringer-tank',
     price: 36,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'tees',
     fit: "men's",
     colorway: 'Blackout',
@@ -132,6 +178,7 @@ export const products: Product[] = [
     name: 'Salvage Quarter-Zip',
     slug: 'salvage-quarter-zip',
     price: 78,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'hoodies',
     fit: 'unisex',
     colorway: 'Bone',
@@ -145,6 +192,7 @@ export const products: Product[] = [
     name: 'Chalk Line Lifting Belt',
     slug: 'chalk-line-lifting-belt',
     price: 74,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'accessories',
     fit: 'unisex',
     colorway: 'Blackout',
@@ -158,6 +206,7 @@ export const products: Product[] = [
     name: 'Static Terry Gym Towel',
     slug: 'static-terry-gym-towel',
     price: 22,
+    weightGrams: MOCK_WEIGHT_GRAMS,
     category: 'accessories',
     fit: 'unisex',
     colorway: 'Toxic Lime',

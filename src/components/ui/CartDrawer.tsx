@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatPrice } from '@/lib/utils';
+import { toShippingItem } from '@/lib/checkout';
+import { calculateShipping, freeShippingNudgeCents } from '@/lib/shipping';
 import { Button } from '@/components/ui/Button';
 
 // The checkout API only ever sends one of these codes. Anything else in the
@@ -21,6 +23,11 @@ export function CartDrawer() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [checkoutError, setCheckoutError] = useState('');
+
+  // The same functions the checkout server uses, so the two amounts match.
+  const shipping = calculateShipping(lines.map((l) => toShippingItem(l.product, l.quantity)));
+  const subtotalCents = Math.round(subtotal * 100);
+  const nudgeCents = freeShippingNudgeCents(subtotalCents);
 
   // Checkout is a real <form> POST so the browser follows the resulting
   // redirect natively — a fetch()-then-window.location.href redirect gets
@@ -157,10 +164,25 @@ export function CartDrawer() {
 
             {lines.length > 0 && (
               <footer className="border-t border-line px-6 py-5">
-                <div className="mb-4 flex items-center justify-between font-mono text-sm">
-                  <span className="uppercase tracking-widest2 text-muted">Subtotal</span>
-                  <span>{formatPrice(subtotal)}</span>
-                </div>
+                <dl className="mb-4 flex flex-col gap-2 font-mono text-sm">
+                  <div className="flex items-center justify-between">
+                    <dt className="uppercase tracking-widest2 text-muted">Subtotal</dt>
+                    <dd>{formatPrice(subtotal)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <dt className="uppercase tracking-widest2 text-muted">Shipping</dt>
+                    <dd>{shipping.isFree ? 'Free' : formatPrice(shipping.amountCents / 100)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-line pt-2 font-semibold">
+                    <dt className="uppercase tracking-widest2">Total</dt>
+                    <dd>{formatPrice((subtotalCents + shipping.amountCents) / 100)}</dd>
+                  </div>
+                </dl>
+                {nudgeCents !== null && (
+                  <p className="mb-4 text-center text-xs text-accent" role="status">
+                    Add {formatPrice(nudgeCents / 100)} more for free shipping
+                  </p>
+                )}
                 <form method="POST" action="/api/create-checkout-session">
                   <input
                     type="hidden"
@@ -179,7 +201,7 @@ export function CartDrawer() {
                     {checkoutError}
                   </p>
                 )}
-                <p className="mt-3 text-center text-xs text-muted">Shipping and taxes calculated at checkout.</p>
+                <p className="mt-3 text-center text-xs text-muted">We ship within Australia only.</p>
               </footer>
             )}
           </motion.aside>

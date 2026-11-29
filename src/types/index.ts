@@ -12,6 +12,8 @@ export interface Product {
   name: string;
   slug: string;
   price: number;
+  /** Weight of one unit as it goes in the satchel. Used to price shipping. */
+  weightGrams: number;
   compareAtPrice?: number;
   category: ProductCategory;
   fit: ProductFit;

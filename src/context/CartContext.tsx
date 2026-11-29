@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { products } from '@/lib/products';
 import type { CartLine, Product } from '@/types';
 
 interface CartContextValue {
@@ -21,7 +22,13 @@ function readStoredLines(): CartLine[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as CartLine[]) : [];
+    const stored = raw ? (JSON.parse(raw) as CartLine[]) : [];
+    // A saved cart holds an old copy of each product. Swap in today's price and
+    // weight, and drop anything we no longer sell, so the cart matches checkout.
+    return stored.flatMap((line) => {
+      const product = products.find((p) => p.id === line.product?.id);
+      return product ? [{ ...line, product }] : [];
+    });
   } catch {
     return [];
   }

@@ -7,9 +7,7 @@
     "skipLibCheck": true,
     "strict": true,
     "resolveJsonModule": true,
-    "types": ["node"],
-    "composite": true,
-    "outDir": "./node_modules/.tsc-out/api"
+    "types": ["node"]
   },
   "include": ["**/*.ts"]
 }

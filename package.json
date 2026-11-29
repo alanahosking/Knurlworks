@@ -6,10 +6,11 @@
   "description": "KnurlWorks — alternative gymwear for people who lift, lurk, and don't blend in.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && tsc -p api/tsconfig.json --noEmit && vite build",
     "postbuild": "node scripts/copy-404.mjs",
     "build:gh-pages": "cross-env GH_PAGES=true npm run build",
     "preview": "vite preview",
+    "test": "node scripts/run-tests.mjs",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\""
   },

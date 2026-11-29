@@ -1,68 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import Stripe from 'stripe';
-
-const FREE_SHIPPING_THRESHOLD = 99;
-const FLAT_SHIPPING_FEE = 11.99;
-
-/**
- * Minimal, server-trusted subset of src/lib/products.ts (id, name, price,
- * valid sizes) used only to validate/price incoming cart lines.
- *
- * Inlined rather than imported — even a same-directory local import
- * combined with the stripe import crashes the deployed function
- * ("exports is not defined in ES module scope"), confirmed by isolating
- * each import individually and together in api/debug-echo.ts. A single
- * self-contained file with zero first-party imports is the only
- * combination that reliably works. Keep in sync with src/lib/products.ts
- * whenever prices or sizes change there.
- *
- * Note: src/lib/products.ts's sizes() helper gives every product a variant
- * entry for all 6 standard sizes (XS-XXL) regardless of stock — inStock
- * only affects display, not which sizes are valid to check out with —
- * except p11 and p12, which pass a shorter custom size list.
- */
-interface CheckoutProduct {
-  id: string;
-  name: string;
-  price: number;
-  sizes: string[];
-}
-
-const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
-
-const checkoutProducts: CheckoutProduct[] = [
-  { id: 'p01', name: 'Riot Tape Heavyweight Tee', price: 48, sizes: STANDARD_SIZES },
-  { id: 'p02', name: 'Static Mesh Training Tee', price: 42, sizes: STANDARD_SIZES },
-  { id: 'p03', name: 'Corrosion Oversized Hoodie', price: 92, sizes: STANDARD_SIZES },
-  { id: 'p04', name: 'Voltage Cropped Hoodie', price: 84, sizes: STANDARD_SIZES },
-  { id: 'p05', name: 'Deadlift Reinforced Shorts', price: 56, sizes: STANDARD_SIZES },
-  { id: 'p06', name: 'Static Mesh Layer Shorts', price: 52, sizes: STANDARD_SIZES },
-  { id: 'p07', name: 'Fracture Seamless Leggings', price: 68, sizes: STANDARD_SIZES },
-  { id: 'p08', name: 'Riot Tape Leggings', price: 64, sizes: STANDARD_SIZES },
-  { id: 'p09', name: 'Undercut Stringer Tank', price: 36, sizes: STANDARD_SIZES },
-  { id: 'p10', name: 'Salvage Quarter-Zip', price: 78, sizes: STANDARD_SIZES },
-  { id: 'p11', name: 'Chalk Line Lifting Belt', price: 74, sizes: ['S', 'M', 'L', 'XL'] },
-  { id: 'p12', name: 'Static Terry Gym Towel', price: 22, sizes: ['One Size'] },
-];
-
-interface CheckoutLine {
-  productId: string;
-  size: string;
-  quantity: number;
-}
-
-function isCheckoutLine(value: unknown): value is CheckoutLine {
-  if (!value || typeof value !== 'object') return false;
-  const v = value as Record<string, unknown>;
-  return (
-    typeof v.productId === 'string' &&
-    typeof v.size === 'string' &&
-    typeof v.quantity === 'number' &&
-    Number.isInteger(v.quantity) &&
-    v.quantity >= 1 &&
-    v.quantity <= 20
-  );
-}
+// Shared with the website, so cart and checkout can't disagree.
+// These paths must stay relative and end in .js.
+import { priceCart, shippingDisplayName } from '../src/lib/checkout.js';
 
 /**
  * A plain HTML <form> POST (not a fetch() + client-side redirect) so the
@@ -110,36 +50,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     } catch {
       return fail('cart', 'cart lines are not valid JSON');
     }
-    if (!Array.isArray(rawLines) || rawLines.length === 0 || !rawLines.every(isCheckoutLine)) {
-      return fail('cart', 'cart lines are empty or malformed');
+    // Prices, weights and shipping are all worked out here from IDs, sizes and quantities.
+    const cart = priceCart(rawLines);
+    if (!cart.ok) {
+      return fail('cart', cart.reason);
     }
 
-    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
-    let subtotal = 0;
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = cart.lines.map((line) => ({
+      quantity: line.quantity,
+      price_data: {
+        currency: 'aud',
+        unit_amount: line.unitPriceCents,
+        product_data: { name: line.name },
+      },
+    }));
 
-    for (const line of rawLines) {
-      const product = checkoutProducts.find((p) => p.id === line.productId);
-      if (!product) {
-        return fail('cart', `unknown product ${line.productId}`);
-      }
-      if (!product.sizes.includes(line.size)) {
-        return fail('cart', `invalid size ${line.size} for ${product.id}`);
-      }
-
-      subtotal += product.price * line.quantity;
-      lineItems.push({
-        quantity: line.quantity,
-        price_data: {
-          currency: 'aud',
-          unit_amount: Math.round(product.price * 100),
-          product_data: {
-            name: `${product.name} (${line.size})`,
-          },
-        },
-      });
-    }
-
-    const shippingAmount = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : Math.round(FLAT_SHIPPING_FEE * 100);
     const origin = (req.headers.origin as string | undefined) ?? `https://${req.headers.host}`;
 
     const stripe = new Stripe(secretKey);
@@ -152,8 +77,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         {
           shipping_rate_data: {
             type: 'fixed_amount',
-            fixed_amount: { amount: shippingAmount, currency: 'aud' },
-            display_name: shippingAmount === 0 ? 'Free shipping' : 'Standard shipping',
+            fixed_amount: { amount: cart.shipping.amountCents, currency: 'aud' },
+            display_name: shippingDisplayName(cart.shipping),
           },
         },
       ],
